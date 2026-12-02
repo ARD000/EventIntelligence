@@ -1,0 +1,7 @@
+# EventIntelligence brand theme - applies to every page
+[theme]
+base = "light"
+primaryColor = "#1A3A8F"              # deep navy: buttons, sliders, highlights
+backgroundColor = "#F4F4F6"           # off-white page background
+secondaryBackgroundColor = "#E9E3F8"  # pale lavender: sidebar, widgets
+textColor = "#0D1F5C"                 # near-black navy
