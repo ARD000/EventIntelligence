@@ -1,0 +1,562 @@
+{
+  "_embedded": {
+    "events": [
+      {
+        "name": "Andrea Bocelli",
+        "type": "event",
+        "id": "1AdfZ_KGkBCpKr9",
+        "test": false,
+        "url": "https://www.ticketmaster.co.uk/andrea-bocelli-london-01-10-2027/event/3500653E8E593797",
+        "locale": "en-us",
+        "images": [
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RETINA_LANDSCAPE_16_9.jpg",
+            "width": 1136,
+            "height": 639,
+            "fallback": false
+          },
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_TABLET_LANDSCAPE_16_9.jpg",
+            "width": 1024,
+            "height": 576,
+            "fallback": false
+          },
+          {
+            "ratio": "3_2",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RETINA_PORTRAIT_3_2.jpg",
+            "width": 640,
+            "height": 427,
+            "fallback": false
+          },
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RETINA_PORTRAIT_16_9.jpg",
+            "width": 640,
+            "height": 360,
+            "fallback": false
+          },
+          {
+            "ratio": "3_2",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_SOURCE",
+            "width": 5402,
+            "height": 3603,
+            "fallback": false
+          },
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/ccc/9450d9ad-b5a8-45a0-9359-7ee4993f0ccc_SOURCE",
+            "width": 2426,
+            "height": 1365,
+            "fallback": false
+          },
+          {
+            "ratio": "4_3",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_CUSTOM.jpg",
+            "width": 305,
+            "height": 225,
+            "fallback": false
+          },
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RECOMENDATION_16_9.jpg",
+            "width": 100,
+            "height": 56,
+            "fallback": false
+          },
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+            "width": 2048,
+            "height": 1152,
+            "fallback": false
+          },
+          {
+            "ratio": "3_2",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_TABLET_LANDSCAPE_3_2.jpg",
+            "width": 1024,
+            "height": 683,
+            "fallback": false
+          },
+          {
+            "ratio": "3_2",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_ARTIST_PAGE_3_2.jpg",
+            "width": 305,
+            "height": 203,
+            "fallback": false
+          },
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_EVENT_DETAIL_PAGE_16_9.jpg",
+            "width": 205,
+            "height": 115,
+            "fallback": false
+          }
+        ],
+        "sales": {
+          "public": {
+            "startDateTime": "2026-10-02T09:00:00Z",
+            "startTBD": false,
+            "startTBA": false,
+            "endDateTime": "2027-10-01T17:30:00Z"
+          },
+          "presales": [
+            {
+              "startDateTime": "2026-10-01T09:00:00Z",
+              "endDateTime": "2026-10-02T08:00:00Z",
+              "name": "Spotify Presale",
+              "description": "Available to Spotify subscribers. Eligible fans must access this sale from the link in the email sent from Spotify with a valid presale code.",
+              "shortDescription": "Exclusive Presale for Spotify Subscribers"
+            },
+            {
+              "startDateTime": "2026-10-01T09:00:00Z",
+              "endDateTime": "2026-10-02T08:00:00Z",
+              "name": "Artist Presale",
+              "description": "Tickets are available exclusively to fans who have been invited by the artist and may require a unique link or code to access tickets.",
+              "shortDescription": "Exclusive Presale for Fans invited by the Artist"
+            }
+          ]
+        },
+        "dates": {
+          "start": {
+            "localDate": "2027-10-01",
+            "localTime": "18:30:00",
+            "dateTime": "2027-10-01T17:30:00Z",
+            "dateTBD": false,
+            "dateTBA": false,
+            "timeTBA": false,
+            "noSpecificTime": false
+          },
+          "timezone": "Europe/London",
+          "status": {
+            "code": "onsale"
+          },
+          "spanMultipleDays": false
+        },
+        "classifications": [
+          {
+            "primary": true,
+            "segment": {
+              "id": "KZFzniwnSyZfZ7v7nJ",
+              "name": "Music"
+            },
+            "genre": {
+              "id": "KnvZfZ7vAeJ",
+              "name": "Classical"
+            },
+            "subGenre": {
+              "id": "KZazBEonSMnZfZ7vF1A",
+              "name": "Classical/Vocal"
+            },
+            "type": {
+              "id": "KZAyXgnZfZ7v7nI",
+              "name": "Undefined"
+            },
+            "subType": {
+              "id": "KZFzBErXgnZfZ7v7lJ",
+              "name": "Undefined"
+            },
+            "family": false
+          }
+        ],
+        "promoter": {
+          "id": "161",
+          "name": "AEG PRESENTS",
+          "description": "AEG PRESENTS / NTL / GBR"
+        },
+        "promoters": [
+          {
+            "id": "161",
+            "name": "AEG PRESENTS",
+            "description": "AEG PRESENTS / NTL / GBR"
+          },
+          {
+            "id": "161",
+            "name": "AEG PRESENTS",
+            "description": "AEG PRESENTS / NTL / GBR"
+          }
+        ],
+        "info": "Maestro Andrea Bocelli has partnered with PLUS1 to support his Foundation. \u00a31 from every ticket sold will help the Foundation deliver education, healthcare, and community development projects for people and communities facing poverty, illiteracy, distress, and social exclusion. www.andreabocellifoundation.org",
+        "pleaseNote": "Under 16s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled. Seats located on Level 4 (Upper Tier, Upper Bowl) are not recommended for those who have a fear of heights. **Floor Seating is not raked and other customers might stand during the performance** **Letters of authorisation will not be accepted at the venue when collecting tickets for events at the O2. If collecting from the box office, the card holder must be present**",
+        "products": [
+          {
+            "name": "Andrea Bocelli - VIP Packages",
+            "id": "1AdfZ_KGkMZmjpG",
+            "url": "https://www.ticketmaster.co.uk/andrea-bocelli-vip-packages-london-10-01-2027/event/3500653DC0B9C58C",
+            "type": "VIP",
+            "classifications": [
+              {
+                "primary": true,
+                "segment": {
+                  "id": "KZFzniwnSyZfZ7v7nJ",
+                  "name": "Music"
+                },
+                "genre": {
+                  "id": "KnvZfZ7vAeJ",
+                  "name": "Classical"
+                },
+                "subGenre": {
+                  "id": "KZazBEonSMnZfZ7vF1A",
+                  "name": "Classical/Vocal"
+                },
+                "type": {
+                  "id": "KZAyXgnZfZ7v7nI",
+                  "name": "Undefined"
+                },
+                "subType": {
+                  "id": "KZFzBErXgnZfZ7v7lJ",
+                  "name": "Undefined"
+                },
+                "family": false
+              }
+            ]
+          }
+        ],
+        "seatmap": {
+          "staticUrl": "https://s1.ticketm.net/uk/tmimages/venue/maps/uk1/16176s.gif"
+        },
+        "ticketLimit": {
+          "info": "Please note: There is a ticket Limit of 6 tickets per person and per credit card on this event"
+        },
+        "ageRestrictions": {
+          "legalAgeEnforced": false
+        },
+        "ticketing": {
+          "safeTix": {
+            "enabled": false
+          },
+          "allInclusivePricing": {
+            "enabled": false
+          }
+        },
+        "nameOrigin": "primaryAttraction",
+        "ticketTextLines": {
+          "en-gb": {
+            "line6": "FRI 01-OCT-27 DOORS 18:30 ",
+            "line5": "   U16S WITH ADULT 18+    ",
+            "line4": "       THE O2 ARENA       ",
+            "line3": "                          ",
+            "line2": "      ANDREA BOCELLI      ",
+            "line1": "       AEG PRESENTS       "
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "/discovery/v2/events/1AdfZ_KGkBCpKr9?locale=en-us"
+          },
+          "attractions": [
+            {
+              "href": "/discovery/v2/attractions/K8vZ9171bQ0?locale=en-us"
+            }
+          ],
+          "venues": [
+            {
+              "href": "/discovery/v2/venues/KovZ9177PFf?locale=en-us"
+            }
+          ]
+        },
+        "_embedded": {
+          "venues": [
+            {
+              "name": "The O2",
+              "type": "venue",
+              "id": "KovZ9177PFf",
+              "test": false,
+              "url": "https://www.ticketmaster.co.uk/the-o2-tickets-london/venue/435542",
+              "locale": "en-us",
+              "images": [
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/uk/dbimages/3906v.jpg",
+                  "width": 205,
+                  "height": 115,
+                  "fallback": false
+                }
+              ],
+              "postalCode": "SE10 0DX",
+              "timezone": "Europe/London",
+              "city": {
+                "name": "London"
+              },
+              "country": {
+                "name": "Great Britain",
+                "countryCode": "GB"
+              },
+              "address": {
+                "line1": "Peninsula Square",
+                "line2": "Greenwich"
+              },
+              "location": {
+                "longitude": "0.00551900",
+                "latitude": "51.50158100"
+              },
+              "markets": [
+                {
+                  "name": "All of United Kingdom",
+                  "id": "201"
+                },
+                {
+                  "name": "London",
+                  "id": "202"
+                }
+              ],
+              "dmas": [
+                {
+                  "id": 601
+                },
+                {
+                  "id": 602
+                }
+              ],
+              "boxOfficeInfo": {
+                "acceptedPaymentDetail": "Visa, Mastercard, American Express, Maestro, Cash.",
+                "willCallDetail": "Collection from The O2 main box office is on the day of the event from 90 minutes before event doors opening time (see ticket for details). Purchasing credit card and Ticketmaster booking reference number are required for collection. Letters of authorisation are not accepted for collections or duplicate ticket collections."
+              },
+              "parkingDetail": "Car Park 1 is used for parking events within The O2 arena, it is approximately 350m from the main entrance at The O2. It is recommended that tickets are pre-booked due to limited availability. The Peninsula and other areas of Greenwich is a Controlled Parking Zone and there is no parking on the roads surrounding The O2.",
+              "accessibleSeatingDetail": "Accessible Seating: The O2 operates a dedicated disabled access booking line. Contact: Tel: 020 8463 3359 Typetalk: 18001 020 8463 3359 Email: access@theo2.co.uk Monday to Friday: 09:00 \u2013 19:00 Saturday to Sunday: 10:00 \u2013 18:00 For more information on access at The O2 please visit www.theo2.co.uk",
+              "generalInfo": {
+                "generalRule": "Tickets cannot be cancelled or exchanged after purchase unless the event is cancelled, rescheduled or subject to a material alteration. Unlawful resale, or attempted unlawful resale of a ticket is grounds for seizure or cancellation without refund or other compensation. Tickets cannot be used for competitions, promotions, advertising or hospitality packages without the express written permission of the event promoter. Failure to adhere to these conditions may result in the ticket holder being refused entry or removed from the venue without refund or other compensation. The Venue is not liable for any Tickets that are lost or stolen. Standing tickets can not be duplicated under any circumstances. For any further or specific enquiry in regards to access requirements you can check www.theo2.co.uk/visit-us/accessibility or contact the access team via email at access@theO2.co.uk or by phone at 0208 463 3359 Admission (venues within The O2): There is no readmission once you have left a Venue. The use of unauthorised cameras, video and/or sound recording equipment is prohibited and such items may be confiscated at the Ticket holder's own risk. No food or drink is permitted to be brought into the Venue. A variety of food and beverages (alcoholic and non-alcoholic) will be available for purchase inside. The O2 is a no smoking venue. Please note: Level 4 is not recommended for people with vertigo or a fear of heights. In seated areas other members of the audience may stand up during the event. Floor seating is flat / not tiered Some events will contain flashing images Where ID is requested to gain entry to an event this must be a valid in date photo ID (e.g. Driving licence or passport). Invalid or out of date ID will not be accepted and you may be refused entrance.",
+                "childRule": "All children must have a ticket. Children aged 14 or under must be accompanied by an Adult aged 18 or older. Children under 16 cannot enter the standing area. Events may be age restricted and it is the responsibility of the Ticket holder to check before purchasing. Please visit www.theo2.co.uk for further information. Acceptable proof of ID: Passport, international ID card, drivers licence, ISIC card. For a full list of terms and conditions please see www.theo2.co.uk"
+              },
+              "upcomingEvents": {
+                "ticketmaster": 546,
+                "_total": 546,
+                "_filtered": 0
+              },
+              "_links": {
+                "self": {
+                  "href": "/discovery/v2/venues/KovZ9177PFf?locale=en-us"
+                }
+              }
+            }
+          ],
+          "attractions": [
+            {
+              "name": "Andrea Bocelli",
+              "type": "attraction",
+              "id": "K8vZ9171bQ0",
+              "test": false,
+              "url": "https://www.ticketmaster.com/andrea-bocelli-tickets/artist/773296",
+              "locale": "en-us",
+              "externalLinks": {
+                "youtube": [
+                  {
+                    "url": "https://www.youtube.com/user/andreabocelli"
+                  }
+                ],
+                "twitter": [
+                  {
+                    "url": "https://twitter.com/andreabocelli"
+                  }
+                ],
+                "itunes": [
+                  {
+                    "url": "https://music.apple.com/us/artist/andrea-bocelli/217015"
+                  }
+                ],
+                "lastfm": [
+                  {
+                    "url": "http://www.last.fm/music/Andrea+Bocelli"
+                  }
+                ],
+                "spotify": [
+                  {
+                    "url": "https://open.spotify.com/artist/3EA9hVIzKfFiQI0Kikz2wo"
+                  }
+                ],
+                "facebook": [
+                  {
+                    "url": "https://www.facebook.com/andreabocelli"
+                  }
+                ],
+                "wiki": [
+                  {
+                    "url": "https://en.wikipedia.org/wiki/Andrea_Bocelli"
+                  }
+                ],
+                "instagram": [
+                  {
+                    "url": "http://instagram.com/andreabocelliofficial"
+                  }
+                ],
+                "musicbrainz": [
+                  {
+                    "id": "c5a0a216-c33c-42dc-92b8-4b60236f8dad",
+                    "url": "https://musicbrainz.org/artist/c5a0a216-c33c-42dc-92b8-4b60236f8dad"
+                  }
+                ],
+                "homepage": [
+                  {
+                    "url": "http://www.andreabocelli.com/"
+                  }
+                ]
+              },
+              "aliases": [
+                "andre boccelli",
+                "andrea bocelli",
+                "andre bocelli",
+                "andre bochelli",
+                "andrea bocceli",
+                "andrea boccelli",
+                "andrea boceli",
+                "andrea bochelli",
+                "bocceli",
+                "boccelli",
+                "bochelli"
+              ],
+              "images": [
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RETINA_LANDSCAPE_16_9.jpg",
+                  "width": 1136,
+                  "height": 639,
+                  "fallback": false
+                },
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_TABLET_LANDSCAPE_16_9.jpg",
+                  "width": 1024,
+                  "height": 576,
+                  "fallback": false
+                },
+                {
+                  "ratio": "3_2",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RETINA_PORTRAIT_3_2.jpg",
+                  "width": 640,
+                  "height": 427,
+                  "fallback": false
+                },
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RETINA_PORTRAIT_16_9.jpg",
+                  "width": 640,
+                  "height": 360,
+                  "fallback": false
+                },
+                {
+                  "ratio": "3_2",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_SOURCE",
+                  "width": 5402,
+                  "height": 3603,
+                  "fallback": false
+                },
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/ccc/9450d9ad-b5a8-45a0-9359-7ee4993f0ccc_SOURCE",
+                  "width": 2426,
+                  "height": 1365,
+                  "fallback": false
+                },
+                {
+                  "ratio": "4_3",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_CUSTOM.jpg",
+                  "width": 305,
+                  "height": 225,
+                  "fallback": false
+                },
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_RECOMENDATION_16_9.jpg",
+                  "width": 100,
+                  "height": 56,
+                  "fallback": false
+                },
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+                  "width": 2048,
+                  "height": 1152,
+                  "fallback": false
+                },
+                {
+                  "ratio": "3_2",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_TABLET_LANDSCAPE_3_2.jpg",
+                  "width": 1024,
+                  "height": 683,
+                  "fallback": false
+                },
+                {
+                  "ratio": "3_2",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_ARTIST_PAGE_3_2.jpg",
+                  "width": 305,
+                  "height": 203,
+                  "fallback": false
+                },
+                {
+                  "ratio": "16_9",
+                  "url": "https://s1.ticketm.net/dam/a/787/05342eb4-edd9-4a5e-9c02-6ea0a1ca4787_EVENT_DETAIL_PAGE_16_9.jpg",
+                  "width": 205,
+                  "height": 115,
+                  "fallback": false
+                }
+              ],
+              "classifications": [
+                {
+                  "primary": true,
+                  "segment": {
+                    "id": "KZFzniwnSyZfZ7v7nJ",
+                    "name": "Music"
+                  },
+                  "genre": {
+                    "id": "KnvZfZ7vAeJ",
+                    "name": "Classical"
+                  },
+                  "subGenre": {
+                    "id": "KZazBEonSMnZfZ7vF1A",
+                    "name": "Classical/Vocal"
+                  },
+                  "type": {
+                    "id": "KZAyXgnZfZ7v7nI",
+                    "name": "Undefined"
+                  },
+                  "subType": {
+                    "id": "KZFzBErXgnZfZ7v7lJ",
+                    "name": "Undefined"
+                  },
+                  "family": false
+                }
+              ],
+              "upcomingEvents": {
+                "mfx-cz": 2,
+                "mfx-ae": 1,
+                "mticket": 2,
+                "tmr": 1,
+                "ticketmaster": 23,
+                "mfx-de": 1,
+                "mfx-pl": 1,
+                "_total": 31,
+                "_filtered": 0
+              },
+              "_links": {
+                "self": {
+                  "href": "/discovery/v2/attractions/K8vZ9171bQ0?locale=en-us"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_links": {
+    "first": {
+      "href": "/discovery/v2/events.json?startDateTime=2027-10-01T00%3A00%3A00Z&countryCode=GB&locale=*&includeTest=no&endDateTime=2027-11-01T00%3A00%3A00Z&page=0&size=1"
+    },
+    "self": {
+      "href": "/discovery/v2/events.json?startDateTime=2027-10-01T00%3A00%3A00Z&size=1&countryCode=GB&locale=*&includeTest=no&endDateTime=2027-11-01T00%3A00%3A00Z"
+    },
+    "next": {
+      "href": "/discovery/v2/events.json?startDateTime=2027-10-01T00%3A00%3A00Z&countryCode=GB&locale=*&includeTest=no&endDateTime=2027-11-01T00%3A00%3A00Z&page=1&size=1"
+    },
+    "last": {
+      "href": "/discovery/v2/events.json?startDateTime=2027-10-01T00%3A00%3A00Z&countryCode=GB&locale=*&includeTest=no&endDateTime=2027-11-01T00%3A00%3A00Z&page=2339&size=1"
+    }
+  },
+  "page": {
+    "size": 1,
+    "totalElements": 2340,
+    "totalPages": 2340,
+    "number": 0
+  }
+}
