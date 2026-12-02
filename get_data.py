@@ -228,21 +228,35 @@ CREATE TABLE IF NOT EXISTS events (
 """
 
 
+def count_live(df):
+    """Live events = not flagged as a non-event and not cancelled."""
+    return int((df["exclude_reason"].isna() & (df["status"].fillna("") != "cancelled")).sum())
+
+
 def save(events, venues, first_day, end_day, city=None):
-    """Replace the fetched period in the database with the fresh rows. Returns # new events."""
+    """Replace the fetched period in the database with the fresh rows.
+
+    Returns what changed compared with what was stored for that period before.
+    """
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.executescript(SCHEMA)
-    existing = set(pd.read_sql("SELECT event_id FROM events", con)["event_id"])
 
-    # 1. delete what we're replacing: the period we fetched (only this city if one was given)...
-    sql = "DELETE FROM events WHERE local_date >= ? AND local_date < ?"
+    # the period we're replacing (only this city if one was given)
+    period = "local_date >= ? AND local_date < ?"
     params = [first_day, end_day]
     if city:
-        sql += " AND venue_id IN (SELECT venue_id FROM venues WHERE lower(city) = lower(?))"
+        period += " AND venue_id IN (SELECT venue_id FROM venues WHERE lower(city) = lower(?))"
         params.append(city)
-    con.execute(sql, params)
-    # ...plus any event/venue we're about to insert again (e.g. an event that moved date)
+
+    # remember what was stored before, so we can report what changed
+    before = pd.read_sql(f"SELECT event_id, status, exclude_reason FROM events WHERE {period}",
+                         con, params=params)
+    all_ids_before = set(pd.read_sql("SELECT event_id FROM events", con)["event_id"])
+
+    # 1. delete the period, plus any event/venue we're about to insert again
+    #    (e.g. an event that moved date into this period)
+    con.execute(f"DELETE FROM events WHERE {period}", params)
     con.executemany("DELETE FROM events WHERE event_id = ?", [[i] for i in events.event_id])
     con.executemany("DELETE FROM venues WHERE venue_id = ?", [[i] for i in venues.venue_id])
 
@@ -251,7 +265,34 @@ def save(events, venues, first_day, end_day, city=None):
     events.to_sql("events", con, if_exists="append", index=False)
     con.commit()
     con.close()
-    return int((~events.event_id.isin(existing)).sum())
+
+    # 3. compare before vs after
+    fresh_ids, old_ids = set(events["event_id"]), set(before["event_id"])
+    new_ids = fresh_ids - all_ids_before                 # never seen before
+    both = before.merge(events[["event_id", "status"]], on="event_id", suffixes=("_old", "_new"))
+    both = both[both["status_old"].fillna("") != both["status_new"].fillna("")]
+    transitions = (both["status_old"].fillna("none") + " -> " + both["status_new"].fillna("none"))
+    return {
+        "already_stored": len(before) > 0,
+        "new": len(new_ids),
+        "removed": len(old_ids - fresh_ids),            # stored before, no longer listed here
+        "status_changed": len(both),
+        "status_changes": transitions.value_counts().to_dict(),   # e.g. {"onsale -> cancelled": 2}
+        "new_events": events[events["event_id"].isin(new_ids)][["name", "local_date", "status"]],
+        "live_before": count_live(before),
+        "live_after": count_live(events),
+    }
+
+
+def describe_changes(c):
+    """One readable line about what a fetch changed."""
+    if not c["already_stored"]:
+        return f"First time this period was stored: {c['live_after']:,} live events."
+    diff = c["live_after"] - c["live_before"]
+    statuses = ", ".join(f"{k}: {v}" for k, v in c["status_changes"].items())
+    return (f"Already stored - compared with last time: {c['new']} new, {c['removed']} removed, "
+            f"{c['status_changed']} changed status" + (f" ({statuses})" if statuses else "") + ". "
+            f"Live events {c['live_before']:,} -> {c['live_after']:,} ({diff:+,}).")
 
 
 def load_events(live_only=True):
@@ -308,10 +349,10 @@ def fetch_and_store(start, end, city=None, from_raw=None, log=print):
     events, venues = to_tables(valid)
     events, venues, steps = clean(events, venues, first_day, end_day, pulled_at)
     check(events, venues)
-    new = save(events, venues, first_day, end_day, city)
+    changes = save(events, venues, first_day, end_day, city)
 
     return {"raw_events": len(raw_events), "rejected": len(rejects), "steps": steps,
-            "stored": len(events), "new": new,
+            "stored": len(events), "new": changes["new"], "changes": changes,
             "flagged": events["exclude_reason"].value_counts().to_dict(),
             "calls_left_today": calls_left, "seconds": round(time.time() - t0)}
 
@@ -347,6 +388,7 @@ if __name__ == "__main__":
     for step, n in s["steps"].items():
         print(f"  {step:45} {n}")
     print(f"Flagged as not live events (kept, excluded from analysis): {s['flagged']}")
-    print(f"\nStored {s['stored']} events ({s['new']} new) in {s['seconds']}s")
+    print(f"\nStored {s['stored']} events in {s['seconds']}s")
+    print(describe_changes(s["changes"]))
     if s["calls_left_today"] is not None:
         print(f"API calls left today: {s['calls_left_today']}")
