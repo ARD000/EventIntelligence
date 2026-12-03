@@ -15,15 +15,26 @@ from get_data import load_events
 
 load_dotenv()
 
-SEGMENT_COLOURS = {
-    "Music":          "#FF4B4B",
-    "Sports":         "#4BFF91",
-    "Arts & Theatre": "#FFD700",
-    "Film":           "#C084FC",
-    "Family":         "#FF9F4B",
-    "Other":          "#00BFFF",
+PALETTE = {
+    "primary":   "#1A3A8F",
+    "secondary": "#6B35C8",
+    "accent":    "#00B4C8",
+    "dark":      "#0D1F5C",
+    "light":     "#C8B8F0",
+    "neutral":   "#F4F4F6",
 }
-DEFAULT_MARKER_COLOUR = "#00BFFF"
+
+SEGMENT_COLOURS = {
+    "Music":          PALETTE["primary"],
+    "Sports":         PALETTE["secondary"],
+    "Arts & Theatre": PALETTE["accent"],
+    "Film":           PALETTE["dark"],
+    "Family":         PALETTE["light"],
+    "Unclassified":   PALETTE["neutral"],
+}
+
+DEFAULT_MARKER_COLOUR = PALETTE["accent"]
+PALETTE_SEQ = list(PALETTE.values())
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 OTHER_BUCKET = "All other genres"  # deliberately different from any real genre name
 
@@ -194,8 +205,11 @@ max_count = max(count_map.values(), default=1) or 1
 
 
 def marker_radius(city: str) -> float:
+    count = count_map.get(city, 0)
+    if count == 0:
+        return 0
     # sqrt scaling so marker *area* is proportional to event count
-    return 3 + 22 * np.sqrt(count_map.get(city, 0) / max_count)
+    return 0 + 22 * np.sqrt(count / max_count)
 
 
 marker_colour = SEGMENT_COLOURS.get(selected_segment, DEFAULT_MARKER_COLOUR)
@@ -210,9 +224,12 @@ m = folium.Map(
     attr="Stadia Maps / Stamen Design / OpenStreetMap",
 )
 for city, (lat, lon) in cities.items():
+    r = marker_radius(city)
+    if r == 0:
+        continue
     folium.CircleMarker(
         location=[lat, lon],
-        radius=marker_radius(city),
+        radius=r,
         color=marker_colour,
         fill=True,
         fill_opacity=0.75,
@@ -267,6 +284,9 @@ with tab_compare:
         )
         density = compute_weekly_density(combined, start_date, end_date, selected, complete_only)
 
+        # Assign a consistent colour to each city across all charts on this page
+        city_colour_map = {city: PALETTE_SEQ[i % len(PALETTE_SEQ)] for i, city in enumerate(selected)}
+
         if density["event_count"].sum() == 0:
             st.warning("No events found for the selected cities, filters, and date range.")
         else:
@@ -280,7 +300,7 @@ with tab_compare:
                 .join(peak["event_count"].rename("events_that_week"))
                 .reset_index()
             )
-            st.dataframe(summary, hide_index=True, use_container_width=True)
+            st.dataframe(summary, hide_index=True, width='stretch')
 
             # Weekly trend
             st.subheader("Events per week")
@@ -291,6 +311,7 @@ with tab_compare:
                 color="city",
                 markers=True,
                 labels={"week_start": "Week starting", "event_count": "Events", "city": "City"},
+                color_discrete_map=city_colour_map,
             )
             fig_line.update_layout(hovermode="x unified", xaxis_title=None)
             st.plotly_chart(fig_line, width="stretch")
@@ -310,6 +331,7 @@ with tab_compare:
                     color="city",
                     barmode="group",
                     labels={"segment": "Segment", "event_count": "Events", "city": "City"},
+                    color_discrete_map=city_colour_map,
                 )
                 fig_segment.update_layout(xaxis_title=None)
                 st.plotly_chart(fig_segment, width="stretch")
@@ -334,6 +356,7 @@ with tab_compare:
                     color="city",
                     barmode="group",
                     labels={"genre": "Genre", "event_count": "Events", "city": "City"},
+                    color_discrete_map=city_colour_map,
                 )
                 fig_genre.update_layout(xaxis_title=None)
                 st.plotly_chart(fig_genre, width="stretch")
@@ -347,27 +370,6 @@ with tab_compare:
                     pct = round(top["event_count"] / city_genres["event_count"].sum() * 100)
                     st.caption(f"**{city}:** {top['genre']} — {pct}% of events")
 
-            # Weekday pattern
-            st.subheader("When do events happen?")
-            weekday_df = (
-                combined.assign(weekday=combined["local_date"].dt.day_name())
-                .groupby(["city", "weekday"])
-                .size()
-                .rename("events")
-                .reset_index()
-            )
-            weekday_df["share"] = weekday_df["events"] / weekday_df.groupby("city")["events"].transform("sum")
-            fig_weekday = px.bar(
-                weekday_df,
-                x="weekday",
-                y="share",
-                color="city",
-                barmode="group",
-                category_orders={"weekday": WEEKDAYS},
-                labels={"weekday": "", "share": "Share of city's events", "city": "City"},
-            )
-            fig_weekday.update_yaxes(tickformat=".0%")
-            st.plotly_chart(fig_weekday, width="stretch")
 
 # ===== UK-wide insights =====
 with tab_insights:
@@ -388,6 +390,7 @@ with tab_insights:
             y="city",
             orientation="h",
             labels={"count": "Events", "city": ""},
+            color_discrete_sequence=[PALETTE["primary"]],
         )
         st.plotly_chart(fig_top, width="stretch")
 
@@ -424,6 +427,7 @@ with tab_insights:
                         diversity.head(10).reset_index().sort_values("diversity"),
                         x="diversity", y="city", orientation="h",
                         labels={"diversity": "Diversity (Shannon entropy)", "city": ""},
+                        color_discrete_sequence=[PALETTE["accent"]],
                     ),
                     width="stretch",
                 )
@@ -434,6 +438,7 @@ with tab_insights:
                         diversity.tail(10).reset_index().sort_values("diversity", ascending=False),
                         x="diversity", y="city", orientation="h",
                         labels={"diversity": "Diversity (Shannon entropy)", "city": ""},
+                        color_discrete_sequence=[PALETTE["secondary"]],
                     ),
                     width="stretch",
                 )
@@ -475,22 +480,7 @@ with tab_insights:
                 orientation="h",
                 hover_data=["city_events", "uk_events"],
                 labels={"location_quotient": "Location quotient", "genre": ""},
+                color_discrete_sequence=[PALETTE["primary"]],
             )
             fig_spec.add_vline(x=1, line_dash="dash", annotation_text="UK average")
             st.plotly_chart(fig_spec, width="stretch")
-
-    # 4. Seasonality (whole dataset, ignores the date slider)
-    st.subheader("Seasonality")
-    monthly = (
-        apply_filters(all_data, selected_segment, selected_genre)
-        .assign(month=lambda d: d["local_date"].dt.to_period("M").dt.to_timestamp())
-        .groupby("month")
-        .size()
-        .reset_index(name="events")
-    )
-    if monthly.empty:
-        st.info("No events match the current filters.")
-    else:
-        fig_month = px.bar(monthly, x="month", y="events", labels={"month": "", "events": "Events"})
-        st.plotly_chart(fig_month, width="stretch")
-        st.caption("Covers the full dataset, not just the selected date range. Edge months may be partial.")
