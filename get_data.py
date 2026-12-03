@@ -4,7 +4,7 @@ Usage:
     py get_data.py                              # next 30 days
     py get_data.py --month 2027-01              # one calendar month
     py get_data.py --days 14 --city Manchester  # next 14 days, one city
-    py get_data.py --month 2026-12 --from-raw data/raw/20261202_20270101/20261202_102455
+    py get_data.py --month 2026-12 --from-raw data/raw/20261202_20270101/20261202_171049
                                                 # re-clean saved raw files, no API calls
 
 Steps: fetch (one day at a time) -> save raw .json.gz -> validate (Pydantic)
@@ -14,6 +14,7 @@ import argparse
 import gzip
 import json
 import os
+import shutil
 import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
@@ -82,6 +83,20 @@ def fetch_raw(start, end, city, run_dir, log=print):
         log(f"  {day:%a %d %b}: {total:>4} events, {page} call(s){warning}")
         day = day_end
     return calls_left
+
+
+def remove_old_raw(run_dir):
+    """Keep only the newest raw copy of a period: delete older fetches of the SAME period.
+
+    Folders look like data/raw/<period>/<timestamp>/, and timestamps sort in time order.
+    Only called after a fetch has been saved successfully, so nothing is lost.
+    """
+    removed = 0
+    for old in Path(run_dir).parent.iterdir():
+        if old.is_dir() and old.name < Path(run_dir).name:
+            shutil.rmtree(old)
+            removed += 1
+    return removed
 
 
 def read_raw(run_dir):
@@ -250,8 +265,8 @@ def save(events, venues, first_day, end_day, city=None):
         params.append(city)
 
     # remember what was stored before, so we can report what changed
-    before = pd.read_sql(f"SELECT event_id, status, exclude_reason FROM events WHERE {period}",
-                         con, params=params)
+    before = pd.read_sql(f"SELECT event_id, name, local_date, status, exclude_reason "
+                         f"FROM events WHERE {period}", con, params=params)
     all_ids_before = set(pd.read_sql("SELECT event_id FROM events", con)["event_id"])
 
     # 1. delete the period, plus any event/venue we're about to insert again
@@ -272,13 +287,18 @@ def save(events, venues, first_day, end_day, city=None):
     both = before.merge(events[["event_id", "status"]], on="event_id", suffixes=("_old", "_new"))
     both = both[both["status_old"].fillna("") != both["status_new"].fillna("")]
     transitions = (both["status_old"].fillna("none") + " -> " + both["status_new"].fillna("none"))
+    removed = before[~before["event_id"].isin(fresh_ids)]   # stored before, no longer listed here
     return {
         "already_stored": len(before) > 0,
         "new": len(new_ids),
-        "removed": len(old_ids - fresh_ids),            # stored before, no longer listed here
+        "removed": len(removed),
         "status_changed": len(both),
         "status_changes": transitions.value_counts().to_dict(),   # e.g. {"onsale -> cancelled": 2}
+        # the actual events behind each number, for "see which events changed"
         "new_events": events[events["event_id"].isin(new_ids)][["name", "local_date", "status"]],
+        "removed_events": removed[["name", "local_date", "status"]],
+        "changed_events": both.rename(columns={"status_old": "was", "status_new": "now"})
+                              [["name", "local_date", "was", "now"]],
         "live_before": count_live(before),
         "live_after": count_live(events),
     }
@@ -338,7 +358,11 @@ def fetch_and_store(start, end, city=None, from_raw=None, log=print):
         folder = f"{start:%Y%m%d}_{end:%Y%m%d}" + (f"_{city.replace(' ', '-')}" if city else "")
         run_dir = RAW_DIR / folder / datetime.now().strftime("%Y%m%d_%H%M%S")
         log(f"Fetching {start:%d %b %Y} to {end:%d %b %Y}" + (f" in {city}" if city else ""))
-        calls_left = fetch_raw(start, end, city, run_dir, log)
+        try:
+            calls_left = fetch_raw(start, end, city, run_dir, log)
+        except Exception:
+            shutil.rmtree(run_dir, ignore_errors=True)   # don't leave half-fetched raw files behind
+            raise
 
     raw_events = read_raw(run_dir)
     valid, rejects = validate(raw_events)
@@ -350,6 +374,11 @@ def fetch_and_store(start, end, city=None, from_raw=None, log=print):
     events, venues, steps = clean(events, venues, first_day, end_day, pulled_at)
     check(events, venues)
     changes = save(events, venues, first_day, end_day, city)
+
+    if not from_raw:                                   # saved fine, so older copies can go
+        old_copies = remove_old_raw(run_dir)
+        if old_copies:
+            log(f"Tidied raw files: removed {old_copies} older copy/copies of this period")
 
     return {"raw_events": len(raw_events), "rejected": len(rejects), "steps": steps,
             "stored": len(events), "new": changes["new"], "changes": changes,
