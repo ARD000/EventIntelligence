@@ -27,11 +27,20 @@ Each run: fetch one day at a time -> save raw `.json.gz` -> validate (Pydantic) 
 -> replace that period in `data/events.db` (tables: `events`, `venues`).
 Re-fetching a period replaces it, so nothing is duplicated.
 
-In Python / Streamlit:
+In Streamlit pages (cached, plus brand colours that match the theme):
 
 ```python
-from get_data import load_events
-df = load_events()            # live events joined with venues, as a DataFrame
+from shared import colours, get_events
+df = get_events()             # live events joined with venues, as a DataFrame
+C = colours()                 # C["bar"], C["highlight"], C["heat"]...
+```
+
+Full explanation of the fetching, cleaning, nulls and database: [docs/data_pipeline.md](docs/data_pipeline.md).
+
+## Dashboard
+
+```bash
+streamlit run app.py
 ```
 
 ## Structure
@@ -39,8 +48,12 @@ df = load_events()            # live events joined with venues, as a DataFrame
 ```
 get_data.py                      the whole pipeline: fetch, validate, clean, store, load_events()
 models.py                        Pydantic models (what a valid event looks like)
+shared.py                        cached data loader + brand colours for every page
+app.py                           dashboard home page (overview + Fetch new data pop-up)
+pages/3_Time_of_Year.py          page 3: what times of year are most dense?
+.streamlit/config.toml           brand theme (white now; black version commented in the file)
+docs/data_pipeline.md            how the data is fetched, cleaned and stored
 notebooks/                       exploration (01) and step-by-step pipeline (02)
-app.py                           Streamlit dashboard (placeholder)
 data/raw/, data/events.db        raw responses + database (not committed)
 ```
 
