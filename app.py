@@ -203,13 +203,13 @@ with right:
 
 # ---------------------------------------------------------------- explore the analysis pages
 st.subheader("Explore the analysis")
-cards = [
-    ("🎭", "Genres & segments", "Which genres and segments are most dense?",
-     f"{df['segment'].nunique()} segments · {df['genre'].nunique()} genres",
-     find_page("genre", "segment", "categor")),
+cards = [   # same order as the sidebar
     ("🗺️", "Geography", "Where are the events? Compare cities on the map.",
      f"{df['city'].nunique():,} cities and towns · {df['venue_id'].nunique():,} venues",
      find_page("geo", "map", "where", "location", "city")),
+    ("🎭", "Genres & segments", "Which genres and segments are most dense?",
+     f"{df['segment'].nunique()} segments · {df['genre'].nunique()} genres",
+     find_page("genre", "segment", "categor")),
     ("📅", "Time of year", "What times of year are most dense?",
      f"{n_days} days · {df['iso_week'].nunique()} weeks",
      find_page("time", "year", "calendar", "when")),
@@ -239,8 +239,9 @@ with st.expander("About the data"):
 
 with st.container(border=True):
     st.markdown("**Keep the data fresh**")
-    st.caption("Fetch a month (or the next few days) straight from Ticketmaster. If you've run "
-               "`python get_data.py` in the terminal instead, press Reload data.")
+    st.caption("Fetch a month (or the next few days) straight from Ticketmaster. A fetch from the "
+               "terminal (`python get_data.py`) shows up automatically when a page next loads; "
+               "Reload data forces it now.")
     b1, b2, _ = st.columns([1, 1, 3])
     if b1.button("Fetch new data", type="primary"):
         fetch_dialog()

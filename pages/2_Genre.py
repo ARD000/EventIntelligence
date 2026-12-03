@@ -1,34 +1,18 @@
-import streamlit as st
-import sqlite3
-from pathlib import Path
 import pandas as pd
 import streamlit as st
+
+from shared import BRAND, get_events, segment_colours   # shared data + colours for every page
 
 st.set_page_config(
     page_title="Effects of Genre & Segment",
     layout="wide",
 )
 
-
-@st.cache_data
-def load_events(_db_mtime):
-    root_dir = Path(__file__).resolve().parent.parent
-    db_path = root_dir / "data" / "events.db"
-    if not db_path.exists():
-        db_path = root_dir / "events.db"
-
-    conn = sqlite3.connect(db_path)
-    raw_df = pd.read_sql("SELECT * FROM events;", conn)
-    conn.close()
-
-    raw_df["month"] = pd.to_datetime(raw_df["local_date"]).dt.to_period("M").astype(str)
-    events_df = raw_df[raw_df["exclude_reason"].isna()].copy()
-    events_df[["segment", "genre"]] = events_df[["segment", "genre"]].fillna("Unknown")
-    return raw_df, events_df
-
-root_dir = Path(__file__).resolve().parent.parent
-db_path = root_dir / "data" / "events.db" if (root_dir / "data" / "events.db").exists() else root_dir / "events.db"
-raw_df, events_df = load_events(db_path.stat().st_mtime)
+# events_df: live events (same set as every other page: no attraction slots, add-ons or cancelled)
+# raw_df:    live events + attraction slots/add-ons, for the "Include Add-Ons / Attractions" toggle
+events_df = get_events()
+raw_df = get_events(live_only=False)
+raw_df = raw_df[raw_df["status"] != "cancelled"]   # cancelled events never count
 
 
 st.title("Segment & Genre Event Activity")
@@ -44,7 +28,6 @@ events_df = events_df[events_df["month"].isin(chosen_months)].copy()
 
 
 total_events = len(events_df)
-excluded_count = raw_df["exclude_reason"].notna().sum() if "raw_df" in locals() else 10286
 unique_shows = events_df["name"].nunique()
 
 # #1 Segment by Total Event Dates (Volume)
@@ -65,16 +48,8 @@ top_genre = genre_counts.index[0]
 top_genre_count = genre_counts.iloc[0]
 top_genre_pct = top_genre_count / total_events * 100
 
-# 2. Render all 4 KPI cards in a single row
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.metric(
-        label="UK Live Events",
-        value=f"{total_events:,}",
-        delta=f"-{excluded_count:,} add-ons/attractions excluded",
-        delta_color="off",
-    )
+# KPI cards (the total live events count is on the home page)
+col2, col3, col4 = st.columns(3)
 
 with col2:
     st.metric(
@@ -104,25 +79,16 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-# Brand Colour Palette
+# Brand colours + one colour per segment, both from shared.py (same on every page)
 PALETTE = {
-    "primary": "#1A3A8F",    # Deep navy blue
-    "secondary": "#6B35C8",  # Mid purple
-    "accent": "#00B4C8",     # Teal/cyan
-    "dark": "#0D1F5C",       # Near-black navy
-    "light": "#C8B8F0",      # Pale lavender
-    "neutral": "#F4F4F6",    # Off-white
+    "primary": BRAND["navy"],
+    "secondary": BRAND["purple"],
+    "accent": BRAND["teal"],
+    "dark": BRAND["dark"],
+    "light": BRAND["lavender"],
+    "neutral": BRAND["neutral"],
 }
-
-SEGMENT_COLORS = {
-    "Arts & Theatre": PALETTE["primary"],
-    "Music": PALETTE["accent"],
-    "Sports": PALETTE["accent"],
-    "Miscellaneous": PALETTE["dark"],
-    "Film": PALETTE["light"],
-    "Unclassified": "#9AA5B1",
-    "Unknown": "#CBD2D9",
-}
+SEGMENT_COLORS = segment_colours()
 
 # Subtle brand styling for KPI cards
 st.write(
@@ -178,7 +144,7 @@ genre_df = active_df if selected_seg == "All Segments" else active_df[active_df[
 tab1, tab2, tab3 = st.tabs([
     "Top Genres Explorer",
     "Volume vs. Variety",
-    "Monthly Lead-Time Trend",
+    "Segment Mix by Month",
 ])
 
 # TAB 1: Interactive Top Genres Bar Chart
@@ -215,7 +181,8 @@ with tab1:
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(size=14, color=PALETTE["dark"]),
-        yaxis=dict(automargin=True, tickfont=dict(size=14)),
+        # sort bars by size across all segments (biggest at the top), not grouped by segment
+        yaxis=dict(automargin=True, tickfont=dict(size=14), categoryorder="total ascending"),
         xaxis=dict(
             range=[0, top_genres["event_dates"].max() * 1.15],
             tickfont=dict(size=13),
@@ -223,7 +190,7 @@ with tab1:
         margin=dict(l=20, r=60, t=20, b=20),
     )
 
-    st.plotly_chart(fig_genre, use_container_width=True)
+    st.plotly_chart(fig_genre, width="stretch")
 
 # TAB 2: Interactive Volume vs. Variety
 with tab2:
@@ -268,29 +235,21 @@ with tab2:
         font_color=PALETTE["dark"],
         margin=dict(l=10, r=40, t=40, b=20),
     )
-    st.plotly_chart(fig_vv, use_container_width=True)
+    st.plotly_chart(fig_vv, width="stretch")
 
-# TAB 3: Interactive 5-Month Trend Line
+# TAB 3: Segment share per month (monthly volume lives on the Time of Year page)
 with tab3:
-    st.subheader(f"Monthly Event Trajectory ({chosen_months[0]} to {chosen_months[-1]}")
-    metric_mode = st.radio(
-        "Display Metric:",
-        ["Event Date Count", "Monthly Share (%)"],
-        horizontal=True,
-    )
+    st.subheader(f"How the Segment Mix Shifts ({chosen_months[0]} to {chosen_months[-1]})")
+    st.caption("Each segment's share of that month's events. Shares aren't skewed by later months "
+               "having fewer events announced yet. For how busy each month is, see the Time of Year page.")
 
     trend_df = active_df.copy()
     trend_df["month"] = pd.to_datetime(trend_df["local_date"]).dt.to_period("M").astype(str)
     monthly = trend_df.groupby(["month", "segment"]).size().reset_index(name="count")
-
-    if metric_mode == "Monthly Share (%)":
-        monthly["value"] = (
-            monthly["count"] / monthly.groupby("month")["count"].transform("sum") * 100
-        ).round(1)
-        y_label = "Share of Monthly Events (%)"
-    else:
-        monthly["value"] = monthly["count"]
-        y_label = "Number of Scheduled Event Dates"
+    monthly["value"] = (
+        monthly["count"] / monthly.groupby("month")["count"].transform("sum") * 100
+    ).round(1)
+    y_label = "Share of Monthly Events (%)"
 
     fig_trend = px.line(
         monthly,
@@ -309,29 +268,4 @@ with tab3:
         font_color=PALETTE["dark"],
         margin=dict(l=10, r=20, t=20, b=20),
     )
-    st.plotly_chart(fig_trend, use_container_width=True)
-
-# --- BRANDED CAMPAIGN PLAYBOOK CALLOUT ---
-st.divider()
-st.subheader("Brand Campaign Takeaways")
-play1, play2 = st.columns(2)
-with play1:
-    st.write(
-        f"""
-        <div style="background-color:{PALETTE['neutral']}; border-left:5px solid {PALETTE['primary']}; padding:16px; border-radius:8px; color:{PALETTE['dark']};">
-            <h4 style="margin-top:0; color:{PALETTE['primary']};">Anchor Strategy (High Repetition)</h4>
-            <strong>Arts &amp; Theatre</strong> leads calendar volume (<strong>55.4%</strong> of live dates) through multi-night theatre runs (~12.5 dates/show), offering sustained venue-level visibility that can be locked in months ahead.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with play2:
-    st.write(
-        f"""
-        <div style="background-color:{PALETTE['neutral']}; border-left:5px solid {PALETTE['accent']}; padding:16px; border-radius:8px; color:{PALETTE['dark']};">
-            <h4 style="margin-top:0; color:{PALETTE['secondary']};">Agile Strategy (Broad Reach)</h4>
-            <strong>Music</strong> accounts for <strong>60.0% of all unique touring acts</strong> (led by Rock, Pop, and Dance/Electronic), ideal for rolling monthly budgets targeting diverse audiences.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.plotly_chart(fig_trend, width="stretch")
