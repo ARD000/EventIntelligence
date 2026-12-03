@@ -1,0 +1,15 @@
+# EventIntelligence brand theme - applies to every page.
+# Charts pick light or dark colours automatically (see shared.py).
+[theme]
+base = "light"
+primaryColor = "#1A3A8F"              # deep navy: buttons, sliders, highlights
+backgroundColor = "#FFFFFF"           # white page
+secondaryBackgroundColor = "#F4F4F6"  # off-white: sidebar, widgets, cards
+textColor = "#0D1F5C"                 # near-black navy
+
+# Want to try black? Replace the five lines above with:
+# base = "dark"
+# primaryColor = "#6B35C8"              # mid purple reads better than navy on black
+# backgroundColor = "#0E1117"
+# secondaryBackgroundColor = "#1A1F2E"
+# textColor = "#F4F4F6"
