@@ -393,6 +393,7 @@ with tab_insights:
 
     # Genre-level insights compare genres, so ignore the genre filter (segment filter still applies)
     genre_scope = apply_filters(in_range, selected_segment, "All")
+    genre_scope = genre_scope[genre_scope["genre"] != "Unknown"]
 
     # 2. Genre diversity
     st.subheader("Genre diversity")
