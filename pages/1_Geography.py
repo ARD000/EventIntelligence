@@ -7,34 +7,17 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from dotenv import load_dotenv
 from streamlit_folium import st_folium
 
 sys.path.append(str(Path(__file__).parent.parent))
-from get_data import load_events
+from shared import colours, get_events, segment_colours   # shared data + colours for every page
 
-load_dotenv()
-
-PALETTE = {
-    "primary":   "#1A3A8F",
-    "secondary": "#6B35C8",
-    "accent":    "#00B4C8",
-    "dark":      "#0D1F5C",
-    "light":     "#C8B8F0",
-    "neutral":   "#F4F4F6",
-}
-
-SEGMENT_COLOURS = {
-    "Music":          PALETTE["primary"],
-    "Sports":         PALETTE["secondary"],
-    "Arts & Theatre": PALETTE["accent"],
-    "Film":           PALETTE["dark"],
-    "Family":         PALETTE["light"],
-    "Unclassified":   PALETTE["neutral"],
-}
-
-DEFAULT_MARKER_COLOUR = PALETTE["accent"]
-PALETTE_SEQ = list(PALETTE.values())
+C = colours()
+SEGMENT_COLOURS = segment_colours()        # same colour per segment as every other page
+DEFAULT_MARKER_COLOUR = C["bar"]           # brand navy when no segment is picked
+BAR_COLOUR = [C["bar"]]                    # single-colour bar charts
+# one colour per compared city (brand-based, checked to be distinguishable from each other)
+CITY_COLOURS = [c for seg, c in C["segments"].items() if seg != "Unclassified"]
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 OTHER_BUCKET = "All other genres"  # deliberately different from any real genre name
 
@@ -42,15 +25,6 @@ OTHER_BUCKET = "All other genres"  # deliberately different from any real genre 
 # ---------------------------------------------------------------------------
 # Data helpers
 # ---------------------------------------------------------------------------
-@st.cache_data(show_spinner="Loading events…")
-def get_events() -> pd.DataFrame:
-    df = load_events().copy()
-    df["local_date"] = pd.to_datetime(df["local_date"])
-    for col in ("city", "segment", "genre"):
-        df[col] = df[col].fillna("Unknown")
-    return df
-
-
 def apply_filters(df: pd.DataFrame, segment: str, genre: str) -> pd.DataFrame:
     if segment != "All":
         df = df[df["segment"] == segment]
@@ -113,17 +87,15 @@ def shannon_diversity(counts: pd.Series) -> float:
 st.set_page_config(page_title="UK Event Geography", layout="wide")
 st.title("🗺️ UK Event Geography")
 
-all_data = get_events()
+all_data = get_events()   # live events + venue details (local_date is already a date)
 if all_data.empty:
     st.error("No event data found.")
     st.stop()
+all_data["city"] = all_data["city"].fillna("Unknown")   # a few venues have no city
 
 with st.sidebar:
     st.header("Data options")
-    if "id" in all_data.columns:
-        if st.checkbox("Drop duplicate event IDs", value=True):
-            all_data = all_data.drop_duplicates(subset="id")
-    st.caption(f"{len(all_data):,} events loaded")
+    st.caption(f"{len(all_data):,} events loaded")   # already de-duplicated by the pipeline
 
 # City coordinates: median lat/lon of that city's events (more robust than the first row)
 city_coords = (
@@ -285,7 +257,7 @@ with tab_compare:
         density = compute_weekly_density(combined, start_date, end_date, selected, complete_only)
 
         # Assign a consistent colour to each city across all charts on this page
-        city_colour_map = {city: PALETTE_SEQ[i % len(PALETTE_SEQ)] for i, city in enumerate(selected)}
+        city_colour_map = {city: CITY_COLOURS[i % len(CITY_COLOURS)] for i, city in enumerate(selected)}
 
         if density["event_count"].sum() == 0:
             st.warning("No events found for the selected cities, filters, and date range.")
@@ -300,7 +272,7 @@ with tab_compare:
                 .join(peak["event_count"].rename("events_that_week"))
                 .reset_index()
             )
-            st.dataframe(summary, hide_index=True, width='stretch')
+            st.dataframe(summary, hide_index=True, width="stretch")
 
             # Weekly trend
             st.subheader("Events per week")
@@ -314,7 +286,7 @@ with tab_compare:
                 color_discrete_map=city_colour_map,
             )
             fig_line.update_layout(hovermode="x unified", xaxis_title=None)
-            st.plotly_chart(fig_line, width="stretch")
+            st.plotly_chart(fig_line, width="stretch", key="compare_weekly")
             st.caption(
                 "Weeks run Monday to Sunday. Events far in the future are often not on sale yet, "
                 "so counts can tail off towards the end of the dataset even when whole weeks are shown."
@@ -334,7 +306,7 @@ with tab_compare:
                     color_discrete_map=city_colour_map,
                 )
                 fig_segment.update_layout(xaxis_title=None)
-                st.plotly_chart(fig_segment, width="stretch")
+                st.plotly_chart(fig_segment, width="stretch", key="compare_segment")
 
             # Genre breakdown (only meaningful when not filtered to one genre)
             if selected_genre == "All":
@@ -359,7 +331,7 @@ with tab_compare:
                     color_discrete_map=city_colour_map,
                 )
                 fig_genre.update_layout(xaxis_title=None)
-                st.plotly_chart(fig_genre, width="stretch")
+                st.plotly_chart(fig_genre, width="stretch", key="compare_genre")
 
                 # Dominant genre per city, from the un-bucketed data so "other" can't win
                 for city in selected:
@@ -390,13 +362,13 @@ with tab_insights:
             y="city",
             orientation="h",
             labels={"count": "Events", "city": ""},
-            color_discrete_sequence=[PALETTE["primary"]],
+            color_discrete_sequence=BAR_COLOUR,
         )
-        st.plotly_chart(fig_top, width="stretch")
+        st.plotly_chart(fig_top, width="stretch", key="busiest_cities")
 
     # Genre-level insights compare genres, so ignore the genre filter (segment filter still applies)
     genre_scope = apply_filters(in_range, selected_segment, "All")
-    genre_scope = genre_scope[genre_scope["genre"] != "Unknown"]
+    genre_scope = genre_scope[genre_scope["genre"] != "Unclassified"]   # the pipeline's label for no genre
 
     # 2. Genre diversity
     st.subheader("Genre diversity")
@@ -416,31 +388,35 @@ with tab_insights:
         )
         diversity = diversity[diversity["events"] >= min_events].sort_values("diversity", ascending=False)
 
-        if diversity.empty:
-            st.info("No cities meet the minimum event count.")
+        # top and bottom lists must not share cities (with under 20 cities, split them in half)
+        n_show = min(10, len(diversity) // 2)
+        if n_show == 0:
+            st.info("Not enough cities meet the minimum event count to compare (lower it above).")
         else:
             col_hi, col_lo = st.columns(2)
             with col_hi:
                 st.markdown("**Most varied scenes**")
                 st.plotly_chart(
                     px.bar(
-                        diversity.head(10).reset_index().sort_values("diversity"),
+                        diversity.head(n_show).reset_index().sort_values("diversity"),
                         x="diversity", y="city", orientation="h",
                         labels={"diversity": "Diversity (Shannon entropy)", "city": ""},
-                        color_discrete_sequence=[PALETTE["accent"]],
+                        color_discrete_sequence=BAR_COLOUR,
                     ),
                     width="stretch",
+                    key="diversity_high",
                 )
             with col_lo:
                 st.markdown("**Most one-note scenes**")
                 st.plotly_chart(
                     px.bar(
-                        diversity.tail(10).reset_index().sort_values("diversity", ascending=False),
+                        diversity.tail(n_show).reset_index().sort_values("diversity", ascending=False),
                         x="diversity", y="city", orientation="h",
                         labels={"diversity": "Diversity (Shannon entropy)", "city": ""},
-                        color_discrete_sequence=[PALETTE["secondary"]],
+                        color_discrete_sequence=[C["highlight"]],   # purple, to contrast with "most varied"
                     ),
                     width="stretch",
+                    key="diversity_low",
                 )
 
     # 3. Specialisation (location quotient)
@@ -480,7 +456,7 @@ with tab_insights:
                 orientation="h",
                 hover_data=["city_events", "uk_events"],
                 labels={"location_quotient": "Location quotient", "genre": ""},
-                color_discrete_sequence=[PALETTE["primary"]],
+                color_discrete_sequence=BAR_COLOUR,
             )
             fig_spec.add_vline(x=1, line_dash="dash", annotation_text="UK average")
-            st.plotly_chart(fig_spec, width="stretch")
+            st.plotly_chart(fig_spec, width="stretch", key="known_for")

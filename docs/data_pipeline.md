@@ -210,7 +210,7 @@ WHERE e.exclude_reason IS NULL AND IFNULL(e.status, '') != 'cancelled'
 
 The `WHERE` line keeps live events only (no attraction slots, add ons or cancelled events). `load_events(live_only=False)` returns everything.
 
-Dashboard pages use `get_events()` from `shared.py`: the same data, cached, so it loads once.
+Every dashboard page uses `get_events()` from `shared.py`, so all pages work from the same data. It is cached and reloads automatically whenever `data/events.db` changes.
 
 ```python
 from shared import get_events
@@ -227,4 +227,4 @@ python get_data.py --month 2027-01               # a whole month
 python get_data.py --days 14 --city Manchester   # next 14 days, one city
 ```
 
-Or **Fetch new data** on the home page, which runs the same code and shows progress in a pop up. After a terminal fetch, press **Reload data** on the home page.
+Or **Fetch new data** on the home page, which runs the same code and shows progress in a pop up. After a terminal fetch, the pages pick up the new data the next time they load.
