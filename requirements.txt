@@ -1,6 +1,9 @@
+folium
 requests
 python-dotenv
 pandas
 pydantic>=2
+plotly
 ipykernel
 streamlit
+streamlit-folium
